@@ -35,7 +35,7 @@ import vegabobo.dsusideloader.R
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdvancedOptions(hasCustomValues: Boolean, content: @Composable () -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(hasCustomValues) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (LocalDesignStyle.current == DesignStyle.MIUIX) {
             CardBox(addPadding = false) {
