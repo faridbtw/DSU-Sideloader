@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -35,10 +37,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -78,9 +85,14 @@ fun FolderImagesCard(
     val selectedImage = state.images.firstOrNull { it.uriString == installation.selectedFileUri }
     val listState = rememberLazyListState()
     val isolation = LocalScrollIsolation.current
-    val listHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * 0.36f }
-        .coerceIn(180.dp, 360.dp)
+    val listHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * 0.27f }
+        .coerceIn(120.dp, 240.dp)
     LaunchedEffect(state.folderUri) { listState.scrollToItem(0) }
+    val selectionRequester = remember { BringIntoViewRequester() }
+    var selectionPlaced by remember(installation.selectedFileUri, installation.isInstallable) { mutableStateOf(false) }
+    LaunchedEffect(installation.selectedFileUri, selectionPlaced) {
+        if (selectionPlaced) selectionRequester.bringIntoView()
+    }
 
     CardBox {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -114,6 +126,29 @@ fun FolderImagesCard(
             }
         }
         when {
+            installation.isInstallable -> Column(
+                modifier = Modifier.fillMaxWidth().bringIntoViewRequester(selectionRequester)
+                    .onGloballyPositioned { selectionPlaced = true },
+            ) {
+                if (selectedImage != null) {
+                    FolderImageRow(image = selectedImage, isSelected = true)
+                } else {
+                    Text(
+                        text = installation.text,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                NotInstallingCardContent(
+                    onClickSelectFile = browseImage,
+                    uiState = installation,
+                    onClickClear = onClear,
+                    onClickInstall = onInstall,
+                    showFilePicker = false,
+                )
+            }
             state.isLoading && state.images.isEmpty() -> Row(
                 modifier = Modifier.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -157,7 +192,7 @@ fun FolderImagesCard(
                 }
             }
         }
-        if (state.limited && !state.isLoading && !state.hasError) {
+        if (!installation.isInstallable && state.limited && !state.isLoading && !state.hasError) {
             Text(
                 stringResource(R.string.image_scan_limited),
                 style = MaterialTheme.typography.bodySmall,
@@ -174,16 +209,7 @@ fun FolderImagesCard(
                 isEnabled = enabled,
             )
         }
-        if (installation.isInstallable && selectedImage == null) {
-            Text(
-                text = installation.text,
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (installation.isInstallable || installation.isError) {
+        if (installation.isError && !installation.isInstallable) {
             NotInstallingCardContent(
                 onClickSelectFile = browseImage,
                 uiState = installation,
@@ -199,8 +225,8 @@ fun FolderImagesCard(
 private fun FolderImageRow(
     image: FolderImage,
     isSelected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
+    enabled: Boolean = true,
+    onClick: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
@@ -212,13 +238,16 @@ private fun FolderImageRow(
     }
     val metadata = if (image.size > 0) "$format · ${Formatter.formatShortFileSize(context, image.size)}" else format
     val secondaryColor = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant
+    val selection = if (onClick == null) Modifier else {
+        Modifier.selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+    }
     Row(
         modifier = Modifier.fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .background(if (isSelected) colors.primaryContainer else colors.surfaceContainerHigh)
-            .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .then(selection)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
