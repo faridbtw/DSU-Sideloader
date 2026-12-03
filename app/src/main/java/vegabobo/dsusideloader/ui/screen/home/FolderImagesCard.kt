@@ -93,11 +93,11 @@ fun FolderImagesCard(
     val listState = rememberLazyListState()
     val isolation = LocalScrollIsolation.current
     val typography = MaterialTheme.typography
-    val listPadding = 4.dp
-    val rowSpacing = 3.dp
+    val listPadding = 3.dp
+    val rowSpacing = 2.dp
     val rowHeight = with(LocalDensity.current) {
-        (typography.bodyMedium.lineHeight.toDp() * 2 +
-            typography.bodySmall.lineHeight.toDp() + 16.dp).coerceAtLeast(48.dp)
+        (typography.bodyMedium.lineHeight.toDp() +
+            typography.bodySmall.lineHeight.toDp() + 10.dp).coerceAtLeast(48.dp)
     }
     val listHeight = with(LocalDensity.current) {
         (rowHeight.roundToPx() * 4 + rowSpacing.roundToPx() * 3).toDp()
@@ -111,7 +111,7 @@ fun FolderImagesCard(
         if (selectionVisible) selectionRequester.bringIntoView()
     }
 
-    CardBox {
+    CardBox(addPadding = false, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.folder_system_images), style = MaterialTheme.typography.titleMedium)
@@ -193,7 +193,7 @@ fun FolderImagesCard(
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
                 else -> Surface(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
@@ -274,7 +274,7 @@ private fun FolderImageRow(
             .background(if (isSelected) colors.primaryContainer else colors.surfaceContainerHigh)
             .then(selection)
             .then(rowSize)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = if (onClick == null) 6.dp else 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -285,7 +285,7 @@ private fun FolderImageRow(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
-                maxLines = if (onClick == null) Int.MAX_VALUE else 2,
+                maxLines = if (onClick == null) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
