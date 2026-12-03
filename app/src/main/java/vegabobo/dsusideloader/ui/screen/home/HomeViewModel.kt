@@ -7,9 +7,14 @@ import android.os.Build
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.viewModelScope
 import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +24,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,6 +80,33 @@ class HomeViewModel @Inject constructor(
     private val storageStats = StorageUtils.getAllocInfo(allocPercentage)
     private val hasAvailableStorage = storageStats.first
     private val maximumAllowedForAllocation = storageStats.second
+    private val userdataOverrideKey = booleanPreferencesKey("userdata_override_enabled")
+    private val userdataSizeKey = stringPreferencesKey("userdata_override_size")
+    private val imageOverrideKey = booleanPreferencesKey("image_override_enabled")
+    private val imageSizeKey = stringPreferencesKey("image_override_size")
+
+    private val preferencesLoad = viewModelScope.launch {
+        val prefs = try {
+            dataStore.data.first()
+        } catch (error: IOException) {
+            Log.w(tag, "Unable to read installation preferences", error)
+            emptyPreferences()
+        }
+        disabledStorageCheck = prefs[booleanPreferencesKey(AppPrefs.DISABLE_STORAGE_CHECK)] ?: false
+        _uiState.update {
+            it.copy(
+                shouldKeepScreenOn = prefs[booleanPreferencesKey(AppPrefs.KEEP_SCREEN_ON)] ?: false,
+                userDataCard = UserDataCardState(
+                    isSelected = prefs[userdataOverrideKey] ?: false,
+                    text = prefs[userdataSizeKey].orEmpty(),
+                ),
+                imageSizeCard = ImageSizeCardState(
+                    isSelected = prefs[imageOverrideKey] ?: false,
+                    text = prefs[imageSizeKey].orEmpty(),
+                ),
+            )
+        }
+    }
 
     //
     // Helper methods used for controlling UI State
@@ -144,6 +177,7 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            preferencesLoad.join()
             val result = readStringPref(AppPrefs.SAF_PATH)
             val hasFolderPermission = withContext(Dispatchers.IO) { storageManager.arePermissionsGrantedToFolder(result) }
             if (!hasFolderPermission) {
@@ -209,14 +243,28 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun setupUserPreferences() {
+    fun refreshInstallPreferences() {
         viewModelScope.launch {
-            val shouldKeepScreenOn = readBoolPref(AppPrefs.KEEP_SCREEN_ON)
-            Log.d(tag, "shouldKeepScreenOn: $shouldKeepScreenOn")
-            _uiState.update { it.copy(shouldKeepScreenOn = shouldKeepScreenOn) }
-
+            preferencesLoad.join()
             disabledStorageCheck = readBoolPref(AppPrefs.DISABLE_STORAGE_CHECK)
-            Log.d(tag, "disabledStorageCheck: $shouldKeepScreenOn")
+            val shouldKeepScreenOn = readBoolPref(AppPrefs.KEEP_SCREEN_ON)
+            _uiState.update { it.copy(shouldKeepScreenOn = shouldKeepScreenOn) }
+        }
+    }
+
+    private fun saveAllocationPreferences() {
+        val (userdata, image) = uiState.value.let { it.userDataCard to it.imageSizeCard }
+        viewModelScope.launch {
+            try {
+                dataStore.edit {
+                    it[userdataOverrideKey] = userdata.isSelected
+                    it[userdataSizeKey] = userdata.text
+                    it[imageOverrideKey] = image.isSelected
+                    it[imageSizeKey] = image.text
+                }
+            } catch (error: IOException) {
+                Log.w(tag, "Unable to save installation preferences", error)
+            }
         }
     }
 
@@ -252,8 +300,14 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onClickInstall() {
-        session.userSelection.setUserDataSize(uiState.value.userDataCard.text)
-        session.userSelection.setImageSize(uiState.value.imageSizeCard.text)
+        val userdata = uiState.value.userDataCard
+        val requestedSize = FilenameUtils.getDigits(userdata.text).toLongOrNull()
+        if (userdata.isSelected && !disabledStorageCheck && requestedSize != null && requestedSize > maximumAllowedForAllocation) {
+            updateUserdataSize(userdata.text)
+        }
+        val (effectiveUserdata, image) = uiState.value.let { it.userDataCard to it.imageSizeCard }
+        session.userSelection.setUserDataSize(effectiveUserdata.text.takeIf { effectiveUserdata.isSelected }.orEmpty())
+        session.userSelection.setImageSize(image.text.takeIf { image.isSelected }.orEmpty())
         updateSheetState(SheetDisplayState.CONFIRM_INSTALLATION)
     }
 
@@ -449,18 +503,22 @@ class HomeViewModel @Inject constructor(
     // Userdata card
     //
 
-    fun onCheckUserdataCard() =
-        updateUserdataCard { it.copy(isSelected = !it.isSelected, text = "") }
+    fun onCheckUserdataCard() {
+        updateUserdataCard { it.copy(isSelected = !it.isSelected, isError = false) }
+        saveAllocationPreferences()
+    }
 
     fun updateUserdataSize(input: String) {
-        val selectedSize = FilenameUtils.getDigits(input)
+        val digits = FilenameUtils.getDigits(input)
+        val selectedSize = digits.toLongOrNull()
+        if (digits.isNotEmpty() && (selectedSize == null || selectedSize > Long.MAX_VALUE / (1024L * 1024L * 1024L))) return
         val sizeWithSuffix = FilenameUtils.appendToDigitsToString(input, "GB")
         Log.d(
             tag,
             "disabledStorageCheck: $disabledStorageCheck, selectedSize: $selectedSize, maximumAllowedForAllocation: $maximumAllowedForAllocation",
         )
 
-        if (!disabledStorageCheck && selectedSize.isNotEmpty() && selectedSize.toInt() > maximumAllowedForAllocation) {
+        if (!disabledStorageCheck && selectedSize != null && selectedSize > maximumAllowedForAllocation) {
             val fixedSize =
                 FilenameUtils.appendToDigitsToString("$maximumAllowedForAllocation", "GB")
             updateUserdataCard {
@@ -470,6 +528,7 @@ class HomeViewModel @Inject constructor(
                     maximumAllowed = maximumAllowedForAllocation,
                 )
             }
+            saveAllocationPreferences()
             viewModelScope.launch {
                 delay(5000)
                 updateUserdataCard { it.copy(isError = false) }
@@ -478,6 +537,7 @@ class HomeViewModel @Inject constructor(
         }
 
         updateUserdataCard { it.copy(text = sizeWithSuffix) }
+        saveAllocationPreferences()
     }
 
     //
@@ -490,12 +550,16 @@ class HomeViewModel @Inject constructor(
         } else {
             dismissSheet()
         }
-        updateImageSizeCard { it.copy(isSelected = !it.isSelected, text = "") }
+        updateImageSizeCard { it.copy(isSelected = !it.isSelected) }
+        saveAllocationPreferences()
     }
 
     fun updateImageSize(input: String) {
+        val digits = FilenameUtils.getDigits(input)
+        if (digits.isNotEmpty() && digits.toLongOrNull() == null) return
         val inputWithSuffix = FilenameUtils.appendToDigitsToString(input, "b")
         updateImageSizeCard { it.copy(text = inputWithSuffix) }
+        saveAllocationPreferences()
     }
 
     //

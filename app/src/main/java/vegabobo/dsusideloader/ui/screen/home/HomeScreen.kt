@@ -53,7 +53,7 @@ fun Home(
     }
 
     LaunchedEffect(Unit) {
-        homeViewModel.setupUserPreferences()
+        homeViewModel.refreshInstallPreferences()
         homeViewModel.session.operationMode.collectLatest {
             homeViewModel.initialChecks()
             if (homeViewModel.session.isRoot()) homeViewModel.refreshSelinuxStatus()
