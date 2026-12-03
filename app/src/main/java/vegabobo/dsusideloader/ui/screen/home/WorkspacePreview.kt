@@ -32,7 +32,6 @@ private fun WorkspacePreview() {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 WorkspaceHeader(OperationMode.SHIZUKU)
-                AdvancedOptions(hasCustomValues = false) {}
                 CardBox(cardTitle = stringResource(R.string.system_image)) {
                     NotInstallingCardContent(
                         onClickSelectFile = {},
@@ -41,6 +40,7 @@ private fun WorkspacePreview() {
                         onClickInstall = {},
                     )
                 }
+                AdvancedOptions(hasCustomValues = false) {}
             }
         }
     }

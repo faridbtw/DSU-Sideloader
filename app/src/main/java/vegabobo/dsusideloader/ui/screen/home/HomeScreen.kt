@@ -112,6 +112,17 @@ fun Home(
             }
             if (uiState.passedInitialChecks && uiState.additionalCard == AdditionalCardState.NONE) {
                 if (!uiState.isInstalling()) {
+                    FolderImagesCard(
+                        state = uiState.folderImages,
+                        installation = uiState.installationCard,
+                        enabled = !uiState.isInstalling(),
+                        onRefresh = homeViewModel::refreshFolderImages,
+                        onChangeFolder = homeViewModel::takeUriPermission,
+                        onSelectImage = { homeViewModel.onFileSelectionResult(it.uriString.toUri()) },
+                        onSelectFile = homeViewModel::onFileSelectionResult,
+                        onInstall = homeViewModel::onClickInstall,
+                        onClear = homeViewModel::resetInstallationCard,
+                    )
                     AdvancedOptions(
                         hasCustomValues = uiState.userDataCard.isSelected || uiState.imageSizeCard.isSelected,
                     ) {
@@ -128,17 +139,6 @@ fun Home(
                             onValueChange = { homeViewModel.updateImageSize(it) },
                         )
                     }
-                    FolderImagesCard(
-                        state = uiState.folderImages,
-                        installation = uiState.installationCard,
-                        enabled = !uiState.isInstalling(),
-                        onRefresh = homeViewModel::refreshFolderImages,
-                        onChangeFolder = homeViewModel::takeUriPermission,
-                        onSelectImage = { homeViewModel.onFileSelectionResult(it.uriString.toUri()) },
-                        onSelectFile = homeViewModel::onFileSelectionResult,
-                        onInstall = homeViewModel::onClickInstall,
-                        onClear = homeViewModel::resetInstallationCard,
-                    )
                 } else {
                     InstallationCard(
                         uiState = uiState.installationCard,
