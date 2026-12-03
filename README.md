@@ -62,7 +62,7 @@ See the [upstream guide](docs/UPSTREAM.md#operation-modes) for device requiremen
 
 ## Boot diagnostics
 
-If a GSI fails to boot, return to your original Android system and open **Settings → App logs → Collect boot logs**. Choose **Save logs** to export the boot report and session logs. The report includes available reboot reasons and the last reboot requested from DSU Sideloader. With root access, it also checks pstore, `/proc/last_kmsg`, Android’s DropBox archive, and retained logcat. A reboot before Android starts may leave only boot metadata. [Android boot logging](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/services/core/java/com/android/server/BootReceiver.java) · [Linux pstore](https://docs.kernel.org/admin-guide/ramoops.html)
+If a GSI fails to boot, return to your original Android system and open **Settings → App logs → Collect boot logs**. The summary shows which OS is running, the DSU slot state, and possible failures with their log sources. Tap **View logs** to read the report or **Save logs** to export it. Some ports write their own boot logs under `/metadata/gsi`. These files can survive several attempts, so check the filename and timestamp. The report includes available reboot reasons and the last reboot requested from DSU Sideloader. With root access, it also checks pstore, `/proc/last_kmsg`, Android’s DropBox archive, and retained logcat. A reboot before Android starts may leave only boot metadata. [Android boot logging](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/services/core/java/com/android/server/BootReceiver.java) · [Linux pstore](https://docs.kernel.org/admin-guide/ramoops.html)
 
 ## Credits
 

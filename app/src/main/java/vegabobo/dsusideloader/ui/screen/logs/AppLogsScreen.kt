@@ -45,6 +45,10 @@ fun AppLogsScreen(onBack: () -> Unit) {
     val entries by AppLogger.entries.collectAsStateWithLifecycle()
     val bootLogs by AppLogger.bootLogs.collectAsStateWithLifecycle()
     var collectingBootLogs by remember { mutableStateOf(false) }
+    var showBootReport by remember { mutableStateOf(false) }
+    val reportChunks = remember(bootLogs, showBootReport) {
+        if (showBootReport) bootLogs?.report.orEmpty().chunked(3072) else emptyList()
+    }
     val hasLogs = entries.isNotEmpty() || bootLogs != null
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -94,6 +98,7 @@ fun AppLogsScreen(onBack: () -> Unit) {
                     SecondaryButton(
                         text = stringResource(R.string.clear), isEnabled = hasLogs && !collectingBootLogs,
                         onClick = {
+                            showBootReport = false
                             AppLogger.clear()
                             BootDiagnostics.clearBootAttempt(context)
                         },
@@ -125,6 +130,24 @@ fun AppLogsScreen(onBack: () -> Unit) {
                             }
                         },
                     )
+                }
+            }
+            bootLogs?.let { result ->
+                item {
+                    CardBox {
+                        SelectionContainer { Text(result.summary) }
+                        SecondaryButton(
+                            text = stringResource(if (showBootReport) R.string.close else R.string.view_logs),
+                            onClick = { showBootReport = !showBootReport },
+                        )
+                    }
+                }
+                if (showBootReport) {
+                    items(reportChunks) { chunk ->
+                        SelectionContainer {
+                            Text(chunk, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                        }
+                    }
                 }
             }
             if (!hasLogs) item { Text(stringResource(R.string.app_logs_empty)) }

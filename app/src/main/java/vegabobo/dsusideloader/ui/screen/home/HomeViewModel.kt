@@ -405,10 +405,20 @@ class HomeViewModel @Inject constructor(
 
     fun onClickRebootToDynOS() {
         updateInstallationCard { it.copy(installationStep = InstallationStep.PROCESSING) }
-        PrivilegedProvider.run {
-            setEnable(true, true)
+        fun bootRequestFailed(message: String) {
+            AppLogger.record("DSU boot request", message)
+            onInstallationError(InstallationStep.ERROR, message)
+        }
+        PrivilegedProvider.run(onFail = { bootRequestFailed("DSU service unavailable") }) {
+            val enabled = runCatching { setEnable(true, true) }
+            if (enabled.getOrNull() != true) {
+                bootRequestFailed(enabled.exceptionOrNull()?.message ?: "Android rejected the DSU boot request")
+                return@run
+            }
             BootDiagnostics.rememberBootAttempt(application, session.getOperationMode(), session.userSelection.selectedFileName)
-            Shell.cmd("reboot").exec()
+            if (!Shell.cmd("reboot").exec().isSuccess) {
+                bootRequestFailed("Android rejected the reboot command")
+            }
         }
     }
 

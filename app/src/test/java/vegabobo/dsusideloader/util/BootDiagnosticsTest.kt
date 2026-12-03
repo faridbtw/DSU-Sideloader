@@ -5,6 +5,21 @@ import org.junit.Test
 
 class BootDiagnosticsTest {
     @Test
+    fun reportsGuestMountErrorWithItsSourceAndIgnoresRoutineMessages() {
+        val port = """
+            --- Port file: /metadata/gsi/sample_boot.log ---
+            mounted system image
+            --- Port file: /metadata/gsi/sample_probe_report.txt ---
+            UserdataGSI: unformatted/mount err (Invalid argument)
+        """.trimIndent()
+        assertEquals(
+            listOf("sample_probe_report.txt: UserdataGSI: unformatted/mount err (Invalid argument)"),
+            BootDiagnostics.failureEvidence(port, "", "", ""),
+        )
+        assertEquals(emptyList<String>(), BootDiagnostics.failureEvidence("SwitchRoot complete", "", "", ""))
+    }
+
+    @Test
     fun archiveReturnsNewestReadableKernelRecord() {
         val output = """
             Drop box contents: 3 entries

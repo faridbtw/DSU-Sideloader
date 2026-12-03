@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
 internal object BootDiagnostics {
     enum class Status { COLLECTED, ROOT_REQUIRED, REPORT_ONLY }
 
-    data class Result(val status: Status, val report: String)
+    data class Result(val status: Status, val report: String, val summary: String)
 
     private const val BOOT_ATTEMPT = "last_boot_attempt"
     private val dropBoxEntryHeader = Regex("""^\d{4}-\d{2}-\d{2} .* SYSTEM_LAST_KMSG \((?:compressed )?text, .+\)$""")
@@ -34,6 +34,71 @@ internal object BootDiagnostics {
             done
         )
     """.trimIndent()
+
+    // Ports may write their own early-init diagnostics on the shared metadata partition.
+    private val readPortLogs = $$"""
+        (
+            count=0
+            for f in /metadata/gsi/*boot*.log /metadata/gsi/*report*.txt /metadata/gsi/*dmesg*.txt /metadata/gsi/*logcat*.txt; do
+                [ -f "$f" ] && [ ! -L "$f" ] && [ -r "$f" ] || continue
+                body=$(tail -c 98304 < "$f" 2>/dev/null)
+                [ -n "$body" ] || continue
+                printf '\n--- Port file: %s ---\n' "$f"
+                stat -c 'File modified: %y' "$f" 2>/dev/null
+                printf '%s\n' "$body"
+                count=$((count + 1))
+                [ "$count" -lt 12 ] || break
+            done
+        )
+    """.trimIndent()
+
+    // A selected slot can outlive its installed images. Report the markers independently.
+    private val readSlot = $$"""
+        (
+            cd /metadata/gsi/dsu || exit 1
+            slot=$(cat active) || exit 1
+            case "$slot" in ""|.|..|*[!a-zA-Z0-9._-]*) exit 1 ;; esac
+            printf 'Selected DSU slot: %s\n' "$slot"
+            if [ -f install_status ]; then
+                printf 'DSU boot flag: '
+                head -c 100 install_status
+                printf '\n'
+            else
+                printf 'DSU boot flag missing: Android has no registered DSU installation.\n'
+            fi
+            if [ "$(head -c 16 "./$slot/complete" 2>/dev/null)" = OK ]; then
+                printf 'Slot installation: marked complete\n'
+            else
+                printf 'Slot installation: completion unconfirmed\n'
+            fi
+        ) 2>/dev/null
+    """.trimIndent()
+
+    private val bootFailure = Regex(
+        "kernel panic|critical process.*(?:exited|crashed)|reboot_on_failure|init:.*rebooting.*(?:failed|fatal)|" +
+            "cannot link executable|failed to mount.*(?:/data|/system|/vendor)|userdata.*mount err|dm-verity.*corrupt",
+        RegexOption.IGNORE_CASE,
+    )
+
+    internal fun failureEvidence(portLogs: String, kernel: String, previousLogcat: String, archive: String): List<String> {
+        val findings = linkedSetOf<String>()
+        fun inspect(text: String, initialSource: String) {
+            var source = initialSource
+            for (line in text.lineSequence()) {
+                if (line.startsWith("--- Port file: ") && line.endsWith(" ---")) {
+                    source = line.removePrefix("--- Port file: ").removeSuffix(" ---").substringAfterLast('/')
+                } else if (bootFailure.containsMatchIn(line)) {
+                    findings.add("$source: ${line.trim().take(260)}")
+                    if (findings.size >= 8) return
+                }
+            }
+        }
+        for ((text, label) in listOf(portLogs to "Port", kernel to "Retained kernel", previousLogcat to "Previous logcat", archive to "DropBox archive")) {
+            if (findings.size >= 8) break
+            inspect(text, label)
+        }
+        return findings.toList()
+    }
 
     private fun preferences(context: Context) =
         context.getSharedPreferences("boot_diagnostics", Context.MODE_PRIVATE)
@@ -73,9 +138,35 @@ internal object BootDiagnostics {
                 "gsid:V DynamicSystemService:V DynamicSystemInstallationService:V DynamicSystemClient:V fs_mgr:W '*:S' " +
                 "2>/dev/null | tail -c 32768",
         ).orEmpty().filterLogcat()
-        val retainedLogs = kernel.isNotEmpty() || archive.isNotEmpty() || previousLogcat.isNotEmpty()
+        val portLogs = root?.read(readPortLogs).orEmpty()
+        val running = when (shell?.read("getprop ro.gsid.image_running")) {
+            "1", "true" -> "second OS (DSU)"
+            "0", "false" -> "host Android"
+            else -> "unknown"
+        }
+        val findings = failureEvidence(portLogs, kernel, previousLogcat, archive)
+        val summary = buildString {
+            appendLine("Running now: $running")
+            val installed = when (shell?.read("getprop gsid.image_installed")) {
+                "1", "true" -> "installed"
+                "0", "false" -> "no installed image"
+                else -> "unknown"
+            }
+            appendLine("Android DSU registration: $installed")
+            appendLine(root?.read(readSlot).orEmpty().ifBlank { "DSU slot metadata unavailable" })
+            preferences(context).getString(BOOT_ATTEMPT, null)?.let { appendLine("Last app boot request:\n$it") }
+            appendLine()
+            if (findings.isEmpty()) {
+                append("Cause undetermined. No matching fatal or mount error was found in the available boot records.")
+            } else {
+                appendLine("Possible boot failures in saved logs (check the source and attempt):")
+                append(findings.joinToString("\n"))
+            }
+        }.trimEnd()
+        val retainedLogs = portLogs.isNotEmpty() || kernel.isNotEmpty() || archive.isNotEmpty() || previousLogcat.isNotEmpty()
         val report = buildString {
             appendLine("${Instant.now()} [DSU boot diagnostics]")
+            appendLine(summary)
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Current uptime: ${TimeUnit.MILLISECONDS.toSeconds(SystemClock.elapsedRealtime())} seconds")
@@ -85,10 +176,7 @@ internal object BootDiagnostics {
             root?.read("timeout 3 gsi_tool status 2>/dev/null")?.takeIf(String::isNotBlank)?.let {
                 appendLine("Current DSU state: $it")
             }
-            preferences(context).getString(BOOT_ATTEMPT, null)?.let {
-                appendLine("\n--- Last reboot requested from DSU Sideloader ---")
-                appendLine(it)
-            }
+            if (portLogs.isNotEmpty()) appendLine("\n--- Port-written diagnostics (may span earlier attempts) ---\n$portLogs")
             if (!retainedLogs) {
                 appendLine("\nNo readable previous-boot records were found. A restart before Android starts may leave no retained log.")
             }
@@ -102,7 +190,7 @@ internal object BootDiagnostics {
             root == null -> Status.ROOT_REQUIRED
             else -> Status.REPORT_ONLY
         }
-        return Result(status, report)
+        return Result(status, report, summary)
     }
 
     private fun Shell.read(command: String): String {
