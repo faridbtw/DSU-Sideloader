@@ -16,9 +16,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,6 +60,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import vegabobo.dsusideloader.R
@@ -92,10 +93,14 @@ fun FolderImagesCard(
     val listState = rememberLazyListState()
     val isolation = LocalScrollIsolation.current
     val typography = MaterialTheme.typography
+    val listPadding = 4.dp
+    val rowSpacing = 3.dp
+    val rowHeight = with(LocalDensity.current) {
+        (typography.bodyMedium.lineHeight.toDp() * 2 +
+            typography.bodySmall.lineHeight.toDp() + 16.dp).coerceAtLeast(48.dp)
+    }
     val listHeight = with(LocalDensity.current) {
-        val rowHeight = (typography.bodyMedium.lineHeight.toDp() * 2 +
-            typography.bodySmall.lineHeight.toDp() + 14.dp).coerceAtLeast(48.dp)
-        rowHeight * 4 + 17.dp
+        (rowHeight.roundToPx() * 4 + rowSpacing.roundToPx() * 3).toDp()
     }
     val transition = updateTransition(installation, label = "Image selection")
     LaunchedEffect(state.folderUri) { listState.scrollToItem(0) }
@@ -192,31 +197,21 @@ fun FolderImagesCard(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
-                    val imageRow: @Composable (FolderImage) -> Unit = { image ->
-                        FolderImageRow(
-                            image = image,
-                            isSelected = image.uriString == displayed.selectedFileUri,
-                            enabled = enabled && !installation.isInstallable,
-                            onClick = { onSelectImage(image) },
-                        )
-                    }
-                    if (state.images.size <= 4) {
-                        Column(
-                            modifier = Modifier.selectableGroup().padding(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            state.images.forEach { imageRow(it) }
-                        }
-                    } else {
-                        LazyColumn(
-                            state = listState,
-                            modifier = Modifier.heightIn(max = listHeight).selectableGroup()
-                                .trackScrollOwner(isolation, child = true)
-                                .nestedScroll(IndependentListScrollConnection),
-                            contentPadding = PaddingValues(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
-                        ) {
-                            items(state.images, key = { it.uriString }) { imageRow(it) }
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.padding(listPadding).heightIn(max = listHeight).selectableGroup()
+                            .trackScrollOwner(isolation, child = true)
+                            .nestedScroll(IndependentListScrollConnection),
+                        verticalArrangement = Arrangement.spacedBy(rowSpacing),
+                    ) {
+                        items(state.images, key = { it.uriString }) { image ->
+                            FolderImageRow(
+                                image = image,
+                                isSelected = image.uriString == displayed.selectedFileUri,
+                                rowHeight = rowHeight,
+                                enabled = enabled && !installation.isInstallable,
+                                onClick = { onSelectImage(image) },
+                            )
                         }
                     }
                 }
@@ -255,6 +250,7 @@ fun FolderImagesCard(
 private fun FolderImageRow(
     image: FolderImage,
     isSelected: Boolean,
+    rowHeight: Dp? = null,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
 ) {
@@ -271,12 +267,13 @@ private fun FolderImageRow(
     val selection = if (onClick == null) Modifier else {
         Modifier.selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
     }
+    val rowSize = if (rowHeight == null) Modifier.heightIn(min = 48.dp) else Modifier.height(rowHeight)
     Row(
         modifier = Modifier.fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .background(if (isSelected) colors.primaryContainer else colors.surfaceContainerHigh)
             .then(selection)
-            .heightIn(min = 48.dp)
+            .then(rowSize)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
