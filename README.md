@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Original blue DSU Sideloader icon" width="112" height="112">
+  <img src="docs/assets/stock-icon-rounded.svg" alt="Original blue DSU Sideloader icon" width="112" height="112">
 </p>
 
 <h1 align="center">DSU Sideloader</h1>
