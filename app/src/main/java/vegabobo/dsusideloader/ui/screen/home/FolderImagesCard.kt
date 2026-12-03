@@ -4,6 +4,14 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.text.format.Formatter
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +56,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -82,16 +89,21 @@ fun FolderImagesCard(
     val folderLauncher = launcherAcResult(onChangeFolder)
     val imageLauncher = launcherAcResult(onSelectFile)
     val browseImage = { imageLauncher.launch(systemImageSelectionIntent()) }
-    val selectedImage = state.images.firstOrNull { it.uriString == installation.selectedFileUri }
     val listState = rememberLazyListState()
     val isolation = LocalScrollIsolation.current
-    val listHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * 0.27f }
-        .coerceIn(120.dp, 240.dp)
+    val typography = MaterialTheme.typography
+    val listHeight = with(LocalDensity.current) {
+        val rowHeight = (typography.bodyMedium.lineHeight.toDp() * 2 +
+            typography.bodySmall.lineHeight.toDp() + 14.dp).coerceAtLeast(48.dp)
+        rowHeight * 4 + 17.dp
+    }
+    val transition = updateTransition(installation, label = "Image selection")
     LaunchedEffect(state.folderUri) { listState.scrollToItem(0) }
     val selectionRequester = remember { BringIntoViewRequester() }
     var selectionPlaced by remember(installation.selectedFileUri, installation.isInstallable) { mutableStateOf(false) }
-    LaunchedEffect(installation.selectedFileUri, selectionPlaced) {
-        if (selectionPlaced) selectionRequester.bringIntoView()
+    val selectionVisible = installation.isInstallable && selectionPlaced && !transition.isRunning
+    LaunchedEffect(installation.selectedFileUri, selectionVisible) {
+        if (selectionVisible) selectionRequester.bringIntoView()
     }
 
     CardBox {
@@ -125,69 +137,87 @@ fun FolderImagesCard(
                 Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh_image_folder))
             }
         }
-        when {
-            installation.isInstallable -> Column(
-                modifier = Modifier.fillMaxWidth().bringIntoViewRequester(selectionRequester)
-                    .onGloballyPositioned { selectionPlaced = true },
-            ) {
-                if (selectedImage != null) {
-                    FolderImageRow(image = selectedImage, isSelected = true)
-                } else {
-                    Text(
-                        text = installation.text,
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+        transition.AnimatedContent(
+            contentKey = { it.isInstallable },
+            transitionSpec = {
+                (fadeIn(tween(160, delayMillis = 70)) togetherWith fadeOut(tween(110)))
+                    .using(SizeTransform { _, _ -> tween(280, easing = FastOutSlowInEasing) })
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { displayed ->
+            when {
+                displayed.isInstallable -> Column(
+                    modifier = Modifier.fillMaxWidth().bringIntoViewRequester(selectionRequester)
+                        .onGloballyPositioned { selectionPlaced = true },
+                ) {
+                    val selectedImage = state.images.firstOrNull { it.uriString == displayed.selectedFileUri }
+                    if (selectedImage != null) {
+                        FolderImageRow(image = selectedImage, isSelected = true)
+                    } else {
+                        Text(
+                            text = displayed.text,
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
+                    NotInstallingCardContent(
+                        onClickSelectFile = browseImage,
+                        uiState = displayed,
+                        onClickClear = onClear,
+                        onClickInstall = { if (installation.isInstallable) onInstall() },
+                        showFilePicker = false,
                     )
                 }
-                NotInstallingCardContent(
-                    onClickSelectFile = browseImage,
-                    uiState = installation,
-                    onClickClear = onClear,
-                    onClickInstall = onInstall,
-                    showFilePicker = false,
-                )
-            }
-            state.isLoading && state.images.isEmpty() -> Row(
-                modifier = Modifier.padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                Text(stringResource(R.string.scanning_image_folder), style = MaterialTheme.typography.bodySmall)
-            }
-            state.hasError -> Text(
-                stringResource(R.string.image_folder_error),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-            state.images.isEmpty() -> Text(
-                stringResource(R.string.image_folder_empty),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
-            else -> Surface(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-            ) {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.heightIn(max = listHeight).selectableGroup()
-                        .trackScrollOwner(isolation, child = true)
-                        .nestedScroll(IndependentListScrollConnection),
-                    contentPadding = PaddingValues(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                state.isLoading && state.images.isEmpty() -> Row(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    items(state.images, key = { image -> image.uriString }) { image ->
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    Text(stringResource(R.string.scanning_image_folder), style = MaterialTheme.typography.bodySmall)
+                }
+                state.hasError -> Text(
+                    stringResource(R.string.image_folder_error),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                state.images.isEmpty() -> Text(
+                    stringResource(R.string.image_folder_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                else -> Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    val imageRow: @Composable (FolderImage) -> Unit = { image ->
                         FolderImageRow(
                             image = image,
-                            isSelected = image.uriString == installation.selectedFileUri,
-                            enabled = enabled,
+                            isSelected = image.uriString == displayed.selectedFileUri,
+                            enabled = enabled && !installation.isInstallable,
                             onClick = { onSelectImage(image) },
                         )
+                    }
+                    if (state.images.size <= 4) {
+                        Column(
+                            modifier = Modifier.selectableGroup().padding(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            state.images.forEach { imageRow(it) }
+                        }
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.heightIn(max = listHeight).selectableGroup()
+                                .trackScrollOwner(isolation, child = true)
+                                .nestedScroll(IndependentListScrollConnection),
+                            contentPadding = PaddingValues(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            items(state.images, key = { it.uriString }) { imageRow(it) }
+                        }
                     }
                 }
             }
@@ -258,7 +288,7 @@ private fun FolderImageRow(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
-                maxLines = 2,
+                maxLines = if (onClick == null) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
