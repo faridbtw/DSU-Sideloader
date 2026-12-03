@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_logs">Nhật ký ứng dụng</string>
+    <string name="app_logs_summary">Các sự kiện DSU gần đây trong phiên này</string>
+    <string name="app_logs_empty">Chưa ghi nhận sự kiện nào</string>
+    <string name="app_logs_save_failed">Không thể lưu nhật ký</string>
+</resources>

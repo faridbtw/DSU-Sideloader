@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_logs">Dziennik aplikacji</string>
+    <string name="app_logs_summary">Ostatnie zdarzenia DSU z tej sesji</string>
+    <string name="app_logs_empty">Nie zapisano jeszcze żadnych zdarzeń</string>
+    <string name="app_logs_save_failed">Nie udało się zapisać dziennika</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_logs">سجلات التطبيق</string>
+    <string name="app_logs_summary">أحداث DSU الأخيرة في هذه الجلسة</string>
+    <string name="app_logs_empty">لم تُسجّل أي أحداث بعد</string>
+    <string name="app_logs_save_failed">تعذّر حفظ السجلات</string>
+</resources>

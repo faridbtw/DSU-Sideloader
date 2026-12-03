@@ -35,6 +35,7 @@ import vegabobo.dsusideloader.service.PrivilegedService
 import vegabobo.dsusideloader.service.PrivilegedSystemService
 import vegabobo.dsusideloader.ui.screen.Navigation
 import vegabobo.dsusideloader.ui.theme.DSUHelperTheme
+import vegabobo.dsusideloader.util.AppLogger
 import vegabobo.dsusideloader.util.OperationMode
 import vegabobo.dsusideloader.util.OperationModeUtils
 import vegabobo.dsusideloader.util.collectAsStateWithLifecycle
@@ -70,6 +71,7 @@ class MainActivity : ComponentActivity(), Shizuku.OnRequestPermissionResultListe
         }
         session.setOperationMode(operationMode)
         Log.d(tag, "Operation mode is: $operationMode")
+        AppLogger.record("Mode", "Requested: $preferredOperationMode\nActive: $operationMode")
     }
 
     //

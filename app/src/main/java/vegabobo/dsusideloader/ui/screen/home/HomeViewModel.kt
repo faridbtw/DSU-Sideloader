@@ -19,6 +19,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,6 +38,7 @@ import vegabobo.dsusideloader.preparation.isActiveInstallationStep
 import vegabobo.dsusideloader.preparation.InstallationStep
 import vegabobo.dsusideloader.preparation.Preparation
 import vegabobo.dsusideloader.service.PrivilegedProvider
+import vegabobo.dsusideloader.util.AppLogger
 import vegabobo.dsusideloader.util.DevicePropUtils
 import vegabobo.dsusideloader.util.FilenameUtils
 import vegabobo.dsusideloader.util.OperationMode
@@ -85,12 +87,20 @@ class HomeViewModel @Inject constructor(
     private fun updateUserdataCard(update: (UserDataCardState) -> UserDataCardState) =
         _uiState.update { it.copy(userDataCard = update(it.userDataCard.copy())) }
 
-    private fun updateInstallationCard(update: (InstallationCardState) -> InstallationCardState) =
-        _uiState.update {
+    private fun updateInstallationCard(update: (InstallationCardState) -> InstallationCardState) {
+        var nextCard: InstallationCardState? = null
+        val previous = _uiState.getAndUpdate {
             val card = update(it.installationCard.copy())
+            nextCard = card
             session.installationInProgress.value = card.installationStep.isActiveInstallationStep()
             it.copy(installationCard = card)
         }
+        nextCard?.let { card ->
+            if (previous.installationCard.installationStep != card.installationStep) {
+                AppLogger.record("Installation", "Stage: ${card.installationStep}")
+            }
+        }
+    }
 
     private fun updateImageSizeCard(update: (ImageSizeCardState) -> ImageSizeCardState) =
         _uiState.update { it.copy(imageSizeCard = update(it.imageSizeCard.copy())) }
@@ -177,6 +187,7 @@ class HomeViewModel @Inject constructor(
             _uiState.update { it.copy(selinux = it.selinux.copy(checking = true)) }
             val status = withContext(Dispatchers.IO) { SelinuxChecker.checkWithRoot() }
             Log.d(tag, status.logs)
+            AppLogger.record("SELinux", status.logs)
             _uiState.update { it.copy(selinux = status) }
         }
     }
@@ -194,6 +205,7 @@ class HomeViewModel @Inject constructor(
                 val scan = withContext(Dispatchers.IO) {
                     storageManager.scanFolderImages(path, Build.VERSION.SDK_INT >= 30) { ensureActive() }
                 }
+                AppLogger.record("Image library", "Scan found ${scan.images.size} supported images. Limited: ${scan.limited}")
                 _uiState.update {
                     it.copy(folderImages = FolderImagesState(path, scan.folderName, scan.images, limited = scan.limited))
                 }
@@ -201,6 +213,7 @@ class HomeViewModel @Inject constructor(
                 throw error
             } catch (error: Exception) {
                 Log.w(tag, "Unable to scan selected folder", error)
+                AppLogger.record("Image library", "Folder scan failed: ${error.javaClass.simpleName}")
                 _uiState.update {
                     it.copy(folderImages = FolderImagesState(folderUri = path, hasError = true))
                 }
@@ -368,6 +381,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun onClickCancelInstallationButton() {
+        AppLogger.record("Installation", "Cancellation requested")
         resetInstallationCard()
         if (session.getOperationMode() != OperationMode.ADB &&
             logger != null && logger!!.isLogging.get()
@@ -519,7 +533,9 @@ class HomeViewModel @Inject constructor(
 
     fun onFileSelectionResult(uri: Uri) {
         val filename = FilenameUtils.queryName(application.contentResolver, uri)
-        val isFileSupported = folderImageFormat(filename, Build.VERSION.SDK_INT >= 30) != null
+        val format = folderImageFormat(filename, Build.VERSION.SDK_INT >= 30)
+        val isFileSupported = format != null
+        AppLogger.record("Image library", if (format == null) "Unsupported image selected" else "Selected image format: $format")
         Log.d(tag, "isFileSupported: $isFileSupported, filename: $filename")
 
         if (!isFileSupported) {

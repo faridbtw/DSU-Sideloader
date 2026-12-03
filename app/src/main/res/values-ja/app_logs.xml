@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_logs">アプリログ</string>
+    <string name="app_logs_summary">このセッションの最近の DSU イベント</string>
+    <string name="app_logs_empty">まだイベントは記録されていません</string>
+    <string name="app_logs_save_failed">ログを保存できませんでした</string>
+</resources>

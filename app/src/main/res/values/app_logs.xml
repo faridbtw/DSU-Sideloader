@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_logs">App logs</string>
+    <string name="app_logs_summary">Recent DSU events from this session</string>
+    <string name="app_logs_empty">No events recorded yet</string>
+    <string name="app_logs_save_failed">Unable to save logs</string>
+</resources>

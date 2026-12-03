@@ -27,6 +27,7 @@ import vegabobo.dsusideloader.ui.screen.about.AboutScreen
 import vegabobo.dsusideloader.ui.screen.adb.AdbScreen
 import vegabobo.dsusideloader.ui.screen.home.Home
 import vegabobo.dsusideloader.ui.screen.libraries.LibrariesScreen
+import vegabobo.dsusideloader.ui.screen.logs.AppLogsScreen
 import vegabobo.dsusideloader.ui.screen.settings.AppIconsScreen
 import vegabobo.dsusideloader.ui.screen.settings.Settings
 import vegabobo.dsusideloader.ui.screen.settings.ThemeScreen
@@ -38,6 +39,7 @@ object Destinations {
     const val AppIcons = "app_icons"
     const val ADBInstallation = "adb_installation"
     const val About = "about"
+    const val AppLogs = "app_logs"
     const val Libraries = "libraries"
     const val Up = "up"
 }
@@ -103,6 +105,7 @@ fun Navigation() {
             composable(Destinations.AppIcons) { AppIconsScreen(navigate = { navigate(it) }) }
             composable(Destinations.Theme) { ThemeScreen(navigate = { navigate(it) }) }
             composable(Destinations.ADBInstallation) { AdbScreen(navigate = { navigate(it) }) }
+            composable(Destinations.AppLogs) { AppLogsScreen(onBack = { navigate(Destinations.Up) }) }
             composable(Destinations.About) { AboutScreen(navigate = { navigate(it) }) }
             composable(Destinations.Libraries) { LibrariesScreen(navigate = { navigate(it) }) }
         }
