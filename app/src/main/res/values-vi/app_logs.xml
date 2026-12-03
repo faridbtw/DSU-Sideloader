@@ -4,4 +4,11 @@
     <string name="app_logs_summary">Các sự kiện DSU gần đây trong phiên này</string>
     <string name="app_logs_empty">Chưa ghi nhận sự kiện nào</string>
     <string name="app_logs_save_failed">Không thể lưu nhật ký</string>
+    <string name="boot_logs_collect">Thu thập nhật ký khởi động</string>
+    <string name="boot_logs_summary">Sau khi khởi động thất bại, dùng quyền root để thu thập nhật ký nhân mà Android đã giữ lại.</string>
+    <string name="boot_logs_collecting">Đang thu thập nhật ký khởi động…</string>
+    <string name="boot_logs_root_required">Cần quyền root để đọc nhật ký khởi động còn lưu.</string>
+    <string name="boot_logs_no_records">Không có nhật ký khởi động còn lưu có thể đọc được.</string>
+    <string name="boot_logs_failed">Không thể thu thập nhật ký khởi động.</string>
+    <string name="boot_logs_collected">Đã thu thập nhật ký khởi động. Chọn Lưu nhật ký để xuất.</string>
 </resources>

@@ -4,4 +4,11 @@
     <string name="app_logs_summary">أحداث DSU الأخيرة في هذه الجلسة</string>
     <string name="app_logs_empty">لم تُسجّل أي أحداث بعد</string>
     <string name="app_logs_save_failed">تعذّر حفظ السجلات</string>
+    <string name="boot_logs_collect">جمع سجلات الإقلاع</string>
+    <string name="boot_logs_summary">بعد فشل الإقلاع، استخدم صلاحيات الجذر لجمع سجلات النواة التي احتفظ بها أندرويد.</string>
+    <string name="boot_logs_collecting">جارٍ جمع سجلات الإقلاع…</string>
+    <string name="boot_logs_root_required">قراءة سجلات الإقلاع المحفوظة تتطلب صلاحيات الجذر.</string>
+    <string name="boot_logs_no_records">لا توجد سجلات إقلاع محفوظة يمكن قراءتها.</string>
+    <string name="boot_logs_failed">تعذر جمع سجلات الإقلاع.</string>
+    <string name="boot_logs_collected">تم جمع سجلات الإقلاع. استخدم حفظ السجلات لتصديرها.</string>
 </resources>

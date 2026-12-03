@@ -96,7 +96,7 @@ fun UpdaterCard(
                             .clip(CircleShape)
                             .align(Alignment.Center)
                             .clickable { onClickImage() },
-                        painter = painterResource(id = R.drawable.dsu_icon),
+                        painter = painterResource(id = R.drawable.icon_stock),
                         contentDescription = "App icon",
                     )
                 }

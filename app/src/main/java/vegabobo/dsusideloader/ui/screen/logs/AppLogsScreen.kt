@@ -16,7 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -33,19 +36,25 @@ import vegabobo.dsusideloader.ui.components.TopBar
 import vegabobo.dsusideloader.ui.components.buttons.PrimaryButton
 import vegabobo.dsusideloader.ui.components.buttons.SecondaryButton
 import vegabobo.dsusideloader.util.AppLogger
+import vegabobo.dsusideloader.util.BootDiagnostics
 import vegabobo.dsusideloader.util.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppLogsScreen(onBack: () -> Unit) {
     val entries by AppLogger.entries.collectAsStateWithLifecycle()
+    val bootLogs by AppLogger.bootLogs.collectAsStateWithLifecycle()
+    var collectingBootLogs by remember { mutableStateOf(false) }
+    var bootStatus by remember { mutableStateOf<BootDiagnostics.Status?>(null) }
+    val hasLogs = entries.isNotEmpty() || bootLogs != null
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val savedMessage = stringResource(R.string.saved_logs)
     val failedMessage = stringResource(R.string.app_logs_save_failed)
     val saveLogs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) {
-            val content = AppLogger.entries.value.joinToString("\n\n", postfix = "\n")
+            val content = (listOfNotNull(AppLogger.bootLogs.value) + AppLogger.entries.value)
+                .joinToString("\n\n", postfix = "\n")
             scope.launch {
                 val message = try {
                     withContext(Dispatchers.IO) {
@@ -80,15 +89,48 @@ fun AppLogsScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.app_logs_summary), style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PrimaryButton(
-                        text = stringResource(R.string.save_logs), isEnabled = entries.isNotEmpty(),
+                        text = stringResource(R.string.save_logs), isEnabled = hasLogs && !collectingBootLogs,
                         onClick = { saveLogs.launch("dsu-sideloader-logs.txt") },
                     )
                     SecondaryButton(
-                        text = stringResource(R.string.clear), isEnabled = entries.isNotEmpty(), onClick = AppLogger::clear,
+                        text = stringResource(R.string.clear), isEnabled = hasLogs && !collectingBootLogs,
+                        onClick = {
+                            AppLogger.clear()
+                            bootStatus = null
+                        },
                     )
                 }
             }
-            if (entries.isEmpty()) item { Text(stringResource(R.string.app_logs_empty)) }
+            item {
+                CardBox {
+                    val status = when {
+                        collectingBootLogs -> R.string.boot_logs_collecting
+                        bootStatus == BootDiagnostics.Status.ROOT_REQUIRED -> R.string.boot_logs_root_required
+                        bootStatus == BootDiagnostics.Status.NO_RECORDS -> R.string.boot_logs_no_records
+                        bootStatus == BootDiagnostics.Status.FAILED -> R.string.boot_logs_failed
+                        bootLogs != null -> R.string.boot_logs_collected
+                        else -> R.string.boot_logs_summary
+                    }
+                    Text(stringResource(status), style = MaterialTheme.typography.bodyMedium)
+                    SecondaryButton(
+                        text = stringResource(R.string.boot_logs_collect),
+                        isEnabled = !collectingBootLogs,
+                        onClick = {
+                            collectingBootLogs = true
+                            scope.launch {
+                                try {
+                                    val result = withContext(Dispatchers.IO) { BootDiagnostics.collect() }
+                                    result.report?.let(AppLogger::setBootLogs)
+                                    bootStatus = result.status
+                                } finally {
+                                    collectingBootLogs = false
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+            if (!hasLogs) item { Text(stringResource(R.string.app_logs_empty)) }
             items(entries.asReversed()) { entry ->
                 CardBox {
                     SelectionContainer {

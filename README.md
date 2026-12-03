@@ -1,58 +1,51 @@
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="DSU Sideloader — Material and Miuix. Your Android, another possibility." width="100%">
+  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Original blue DSU Sideloader icon" width="112" height="112">
+</p>
+
+<h1 align="center">DSU Sideloader</h1>
+
+<p align="center">
+  Install and boot compatible Generic System Images with Android Dynamic System Updates.
 </p>
 
 <p align="center">
-  Try compatible Android system images with a cleaner workspace.<br>
-  Material and Miuix interfaces. Your colors. Your icons.
+  <a href="https://github.com/faridbtw/DSU-Sideloader/releases/latest/download/Dsu-Sideloader.apk"><img src="docs/assets/download.svg" alt="Download Dsu-Sideloader.apk" width="200" height="48"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/faridbtw/DSU-Sideloader/releases/latest/download/Dsu-Sideloader.apk"><img src="docs/assets/download.svg" alt="Download APK — Dsu-Sideloader.apk" width="260"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/faridbtw/DSU-Sideloader/releases">All releases</a> &nbsp;·&nbsp;
+  Android 10+ &nbsp;·&nbsp;
+  <a href="https://github.com/faridbtw/DSU-Sideloader/releases">Release notes</a> &nbsp;·&nbsp;
   <a href="#get-started">Get started</a> &nbsp;·&nbsp;
-  <a href="https://github.com/faridbtw/DSU-Sideloader/issues">Report an issue</a>
+  <a href="https://github.com/faridbtw/DSU-Sideloader/issues">Issues</a>
 </p>
 
-<p align="center"><strong>Android 10+</strong> &nbsp; / &nbsp; <strong>Material + Miuix</strong> &nbsp; / &nbsp; <strong>Open source</strong></p>
+## Features
 
-## A simpler way to sideload
-
-Choose an image from your folder, adjust storage if needed, and follow the installation. This independent fork refreshes DSU Sideloader’s interface while retaining its original installation engine.
-
-| Your systems, together | A workspace that feels yours |
+| Browse and install | Appearance and diagnostics |
 | --- | --- |
-| **Scrollable image library** with clear file types, sizes, selection indicators, and a manual file picker. | **Material or Miuix**, with a floating dock and smooth page transitions. |
-| **Focused installation controls**, expandable storage options, progress, and logs. | **Light, dark, and AMOLED**, optional Monet, key colors, and palette styles. |
-| **Operation-mode selection** for Automatic, ADB, Root, Shizuku, and System access. | **13 launcher icons**, including the original stock blue icon. |
-| **Live SELinux status** with a read-only root check and manual refresh. | **Independent list scrolling** that keeps Home still while you browse images. |
+| **Image library**<br>Choose a folder to browse detected images, or use **Browse file** to pick one directly. | **Material and Miuix**<br>Switch interfaces and set light, dark, or AMOLED mode, with optional Monet colors. |
+| **Installation controls**<br>Choose an operation mode, adjust userdata size, and follow installation progress. | **Diagnostics**<br>Check SELinux status and open **Settings → App logs** to view or export session logs. |
 
 ## Get started
 
-**[Download Dsu-Sideloader.apk](https://github.com/faridbtw/DSU-Sideloader/releases/latest/download/Dsu-Sideloader.apk)** from the latest release and install it on your phone.
-
-1. Grant access to the folder containing your images.
-2. Select an image from the list, or tap **Browse file**. Supported formats: `.img`, `.gz`, `.xz`, and DSU `.zip` packages on Android 11+.
-3. Expand **Installation options** if you need a custom userdata allocation.
-4. Tap **Install**, review the confirmation, and follow the prompts.
-5. Once installation finishes, boot the image using the app or Android’s DSU notification.
+1. Install the APK and grant access to your image folder.
+2. Select an image from the library or tap **Browse file**. The app supports `.img`, `.gz`, and `.xz` files. Android 11 and newer also support DSU `.zip` packages.
+3. Set a custom userdata size in **Installation options** if needed, then tap **Install** and confirm.
+4. When installation finishes, boot the image from the app or Android’s DSU notification.
 
 A compatible GSI, dynamic partitions, and usually an unlocked bootloader are required. Device and image compatibility determine whether installation and boot succeed. A normal reboot returns to the original system unless sticky mode is enabled.
 
 <details>
 <summary><strong>Updating from another version</strong></summary>
 
-The public APK is a size-optimized release. It uses the same signing certificate as this fork’s earlier APKs so you can update in place. The original upstream app uses a different key; back up anything you need before replacing it. The upstream in-app updater is disabled in this fork. Download updates from this repository’s [Releases](https://github.com/faridbtw/DSU-Sideloader/releases).
+The public APK is a size-optimized release. It uses the same signing certificate as this fork’s earlier APKs so you can update in place. The original upstream app uses a different key. Back up anything you need before replacing it. The upstream in-app updater is disabled in this fork. Download updates from this repository’s [Releases](https://github.com/faridbtw/DSU-Sideloader/releases).
 
 </details>
 
 <details>
 <summary><strong>Operation modes</strong></summary>
 
-**Automatic** selects the best available mode. You can also choose a mode under **Settings → Operation mode**. Applying a choice restarts the app to reconnect its service. Unavailable modes fall back to ADB; the active mode appears below the selector. Changes are locked during installation.
+**Automatic** selects the best available mode. You can also choose a mode under **Settings → Operation mode**. Applying a choice restarts the app to reconnect its service. Unavailable modes fall back to ADB. The active mode appears below the selector. Changes are locked during installation.
 
 | Mode | Available behavior |
 | --- | --- |
@@ -66,6 +59,10 @@ The built-in installer is off by default. The SELinux check runs `getenforce` in
 See the [upstream guide](docs/UPSTREAM.md#operation-modes) for device requirements and limitations.
 
 </details>
+
+## Boot diagnostics
+
+If a GSI fails to boot, return to your original Android system and open **Settings → App logs → Collect boot logs**. With root access, the app reads retained kernel records from pstore or `/proc/last_kmsg`. Choose **Save logs** to export them with the session logs. Availability depends on what the device retained. [Android boot logging](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-release/services/core/java/com/android/server/BootReceiver.java) · [Linux pstore](https://docs.kernel.org/admin-guide/ramoops.html)
 
 ## Credits
 
