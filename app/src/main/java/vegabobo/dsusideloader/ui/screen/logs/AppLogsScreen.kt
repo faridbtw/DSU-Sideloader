@@ -45,7 +45,6 @@ fun AppLogsScreen(onBack: () -> Unit) {
     val entries by AppLogger.entries.collectAsStateWithLifecycle()
     val bootLogs by AppLogger.bootLogs.collectAsStateWithLifecycle()
     var collectingBootLogs by remember { mutableStateOf(false) }
-    var bootStatus by remember { mutableStateOf<BootDiagnostics.Status?>(null) }
     val hasLogs = entries.isNotEmpty() || bootLogs != null
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -53,7 +52,7 @@ fun AppLogsScreen(onBack: () -> Unit) {
     val failedMessage = stringResource(R.string.app_logs_save_failed)
     val saveLogs = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         if (uri != null) {
-            val content = (listOfNotNull(AppLogger.bootLogs.value) + AppLogger.entries.value)
+            val content = (listOfNotNull(AppLogger.bootLogs.value?.report) + AppLogger.entries.value)
                 .joinToString("\n\n", postfix = "\n")
             scope.launch {
                 val message = try {
@@ -96,7 +95,7 @@ fun AppLogsScreen(onBack: () -> Unit) {
                         text = stringResource(R.string.clear), isEnabled = hasLogs && !collectingBootLogs,
                         onClick = {
                             AppLogger.clear()
-                            bootStatus = null
+                            BootDiagnostics.clearBootAttempt(context)
                         },
                     )
                 }
@@ -105,9 +104,8 @@ fun AppLogsScreen(onBack: () -> Unit) {
                 CardBox {
                     val status = when {
                         collectingBootLogs -> R.string.boot_logs_collecting
-                        bootStatus == BootDiagnostics.Status.ROOT_REQUIRED -> R.string.boot_logs_root_required
-                        bootStatus == BootDiagnostics.Status.NO_RECORDS -> R.string.boot_logs_no_records
-                        bootStatus == BootDiagnostics.Status.FAILED -> R.string.boot_logs_failed
+                        bootLogs?.status == BootDiagnostics.Status.ROOT_REQUIRED -> R.string.boot_logs_root_required
+                        bootLogs?.status == BootDiagnostics.Status.REPORT_ONLY -> R.string.boot_logs_no_records
                         bootLogs != null -> R.string.boot_logs_collected
                         else -> R.string.boot_logs_summary
                     }
@@ -119,9 +117,8 @@ fun AppLogsScreen(onBack: () -> Unit) {
                             collectingBootLogs = true
                             scope.launch {
                                 try {
-                                    val result = withContext(Dispatchers.IO) { BootDiagnostics.collect() }
-                                    result.report?.let(AppLogger::setBootLogs)
-                                    bootStatus = result.status
+                                    val result = withContext(Dispatchers.IO) { BootDiagnostics.collect(context) }
+                                    AppLogger.setBootLogs(result)
                                 } finally {
                                     collectingBootLogs = false
                                 }

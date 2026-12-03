@@ -5,10 +5,9 @@
     <string name="app_logs_empty">尚未记录任何事件</string>
     <string name="app_logs_save_failed">无法保存日志</string>
     <string name="boot_logs_collect">收集启动日志</string>
-    <string name="boot_logs_summary">启动失败后，可使用 Root 权限收集 Android 保留的内核日志。</string>
+    <string name="boot_logs_summary">返回 Android 后可收集启动报告。授予 Root 权限后可附上保留的日志。</string>
     <string name="boot_logs_collecting">正在收集启动日志…</string>
-    <string name="boot_logs_root_required">读取保留的启动日志需要 Root 权限。</string>
-    <string name="boot_logs_no_records">没有可读取的启动日志。</string>
-    <string name="boot_logs_failed">无法收集启动日志。</string>
+    <string name="boot_logs_root_required">报告已生成。检查保留的日志需要 Root 权限。点击保存日志即可导出。</string>
+    <string name="boot_logs_no_records">报告已生成。未找到可读取的上次启动日志。点击保存日志即可导出。</string>
     <string name="boot_logs_collected">已收集启动日志。点击保存日志即可导出。</string>
 </resources>

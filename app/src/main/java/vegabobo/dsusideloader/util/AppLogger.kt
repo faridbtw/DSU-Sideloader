@@ -10,8 +10,8 @@ object AppLogger {
     private const val MAX_ENTRIES = 200
     private val recentEntries = MutableStateFlow<List<String>>(emptyList())
     val entries = recentEntries.asStateFlow()
-    private val retainedBootLogs = MutableStateFlow<String?>(null)
-    val bootLogs = retainedBootLogs.asStateFlow()
+    private val retainedBootLogs = MutableStateFlow<BootDiagnostics.Result?>(null)
+    internal val bootLogs = retainedBootLogs.asStateFlow()
 
     fun record(category: String, message: String) {
         val entry = "${Instant.now()} [$category]\n${message.take(4000).trimEnd()}"
@@ -25,7 +25,7 @@ object AppLogger {
         retainedBootLogs.value = null
     }
 
-    fun setBootLogs(report: String) {
-        retainedBootLogs.value = report
+    internal fun setBootLogs(result: BootDiagnostics.Result) {
+        retainedBootLogs.value = result
     }
 }

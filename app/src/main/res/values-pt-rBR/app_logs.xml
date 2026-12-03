@@ -5,10 +5,9 @@
     <string name="app_logs_empty">Nenhum evento registrado</string>
     <string name="app_logs_save_failed">Não foi possível salvar os registros</string>
     <string name="boot_logs_collect">Coletar logs de inicialização</string>
-    <string name="boot_logs_summary">Após uma falha na inicialização, use o acesso root para coletar os logs do kernel que o Android guardou.</string>
+    <string name="boot_logs_summary">Colete um relatório de inicialização após voltar ao Android. O acesso root permite incluir logs retidos.</string>
     <string name="boot_logs_collecting">Coletando logs de inicialização…</string>
-    <string name="boot_logs_root_required">É preciso ter acesso root para ler os logs de inicialização retidos.</string>
-    <string name="boot_logs_no_records">Nenhum log de inicialização legível foi retido.</string>
-    <string name="boot_logs_failed">Não foi possível coletar os logs de inicialização.</string>
+    <string name="boot_logs_root_required">Relatório pronto. É preciso ter acesso root para verificar os logs retidos. Toque em Salvar logs para exportar.</string>
+    <string name="boot_logs_no_records">Relatório pronto. Nenhum log legível da inicialização anterior foi encontrado. Toque em Salvar logs para exportar.</string>
     <string name="boot_logs_collected">Logs de inicialização coletados. Use Salvar logs para exportá-los.</string>
 </resources>

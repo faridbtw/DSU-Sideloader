@@ -39,6 +39,7 @@ import vegabobo.dsusideloader.preparation.InstallationStep
 import vegabobo.dsusideloader.preparation.Preparation
 import vegabobo.dsusideloader.service.PrivilegedProvider
 import vegabobo.dsusideloader.util.AppLogger
+import vegabobo.dsusideloader.util.BootDiagnostics
 import vegabobo.dsusideloader.util.DevicePropUtils
 import vegabobo.dsusideloader.util.FilenameUtils
 import vegabobo.dsusideloader.util.OperationMode
@@ -406,6 +407,7 @@ class HomeViewModel @Inject constructor(
         updateInstallationCard { it.copy(installationStep = InstallationStep.PROCESSING) }
         PrivilegedProvider.run {
             setEnable(true, true)
+            BootDiagnostics.rememberBootAttempt(application, session.getOperationMode(), session.userSelection.selectedFileName)
             Shell.cmd("reboot").exec()
         }
     }

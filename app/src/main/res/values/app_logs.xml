@@ -5,10 +5,9 @@
     <string name="app_logs_empty">No events recorded yet</string>
     <string name="app_logs_save_failed">Unable to save logs</string>
     <string name="boot_logs_collect">Collect boot logs</string>
-    <string name="boot_logs_summary">After a failed boot, use root to collect kernel logs Android retained.</string>
+    <string name="boot_logs_summary">Collect a boot report after returning to Android. Root can add retained logs.</string>
     <string name="boot_logs_collecting">Collecting boot logs…</string>
-    <string name="boot_logs_root_required">Root access is needed to read retained boot logs.</string>
-    <string name="boot_logs_no_records">No readable boot logs were retained.</string>
-    <string name="boot_logs_failed">Unable to collect boot logs.</string>
+    <string name="boot_logs_root_required">Report ready. Root access is needed to check for retained logs. Tap Save logs to export.</string>
+    <string name="boot_logs_no_records">Report ready. No readable previous-boot logs were found. Tap Save logs to export.</string>
     <string name="boot_logs_collected">Boot logs collected. Use Save logs to export them.</string>
 </resources>
