@@ -91,11 +91,14 @@ fun FolderImagesCard(
     val browseImage = { imageLauncher.launch(systemImageSelectionIntent()) }
     val listState = rememberLazyListState()
     val isolation = LocalScrollIsolation.current
+    val visibleRows = 5
+    val listPadding = 4.dp
+    val rowSpacing = 3.dp
     val typography = MaterialTheme.typography
     val listHeight = with(LocalDensity.current) {
         val rowHeight = (typography.bodyMedium.lineHeight.toDp() * 2 +
             typography.bodySmall.lineHeight.toDp() + 14.dp).coerceAtLeast(48.dp)
-        rowHeight * 4 + 17.dp
+        rowHeight * visibleRows + listPadding * 2 + rowSpacing * (visibleRows - 1)
     }
     val transition = updateTransition(installation, label = "Image selection")
     LaunchedEffect(state.folderUri) { listState.scrollToItem(0) }
@@ -200,10 +203,10 @@ fun FolderImagesCard(
                             onClick = { onSelectImage(image) },
                         )
                     }
-                    if (state.images.size <= 4) {
+                    if (state.images.size <= visibleRows) {
                         Column(
-                            modifier = Modifier.selectableGroup().padding(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                            modifier = Modifier.selectableGroup().padding(listPadding),
+                            verticalArrangement = Arrangement.spacedBy(rowSpacing),
                         ) {
                             state.images.forEach { imageRow(it) }
                         }
@@ -213,8 +216,8 @@ fun FolderImagesCard(
                             modifier = Modifier.heightIn(max = listHeight).selectableGroup()
                                 .trackScrollOwner(isolation, child = true)
                                 .nestedScroll(IndependentListScrollConnection),
-                            contentPadding = PaddingValues(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                            contentPadding = PaddingValues(listPadding),
+                            verticalArrangement = Arrangement.spacedBy(rowSpacing),
                         ) {
                             items(state.images, key = { it.uriString }) { imageRow(it) }
                         }
