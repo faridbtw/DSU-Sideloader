@@ -9,4 +9,6 @@
     <string name="selinux_no_root">root 権限がありません</string>
     <string name="selinux_unavailable">状態を取得できません</string>
     <string name="selinux_check_root">root 権限で SELinux を確認</string>
+    <string name="selinux_view_logs">SELinux ログを表示</string>
+    <string name="selinux_logs_title">SELinux ログ</string>
 </resources>

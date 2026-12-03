@@ -9,4 +9,6 @@
     <string name="selinux_no_root">Brak uprawnień root</string>
     <string name="selinux_unavailable">Stan niedostępny</string>
     <string name="selinux_check_root">Sprawdź SELinux z uprawnieniami root</string>
+    <string name="selinux_view_logs">Pokaż dziennik SELinux</string>
+    <string name="selinux_logs_title">Dziennik SELinux</string>
 </resources>

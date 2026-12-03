@@ -9,4 +9,6 @@
     <string name="selinux_no_root">无 root 权限</string>
     <string name="selinux_unavailable">无法获取状态</string>
     <string name="selinux_check_root">使用 root 检查 SELinux</string>
+    <string name="selinux_view_logs">查看 SELinux 日志</string>
+    <string name="selinux_logs_title">SELinux 日志</string>
 </resources>

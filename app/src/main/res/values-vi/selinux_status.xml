@@ -9,4 +9,6 @@
     <string name="selinux_no_root">Không có quyền root</string>
     <string name="selinux_unavailable">Không thể lấy trạng thái</string>
     <string name="selinux_check_root">Kiểm tra SELinux bằng root</string>
+    <string name="selinux_view_logs">Xem nhật ký SELinux</string>
+    <string name="selinux_logs_title">Nhật ký SELinux</string>
 </resources>

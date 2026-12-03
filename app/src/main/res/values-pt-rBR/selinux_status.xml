@@ -9,4 +9,6 @@
     <string name="selinux_no_root">Acesso root indisponível</string>
     <string name="selinux_unavailable">Status indisponível</string>
     <string name="selinux_check_root">Verificar SELinux com root</string>
+    <string name="selinux_view_logs">Ver registros do SELinux</string>
+    <string name="selinux_logs_title">Registros do SELinux</string>
 </resources>

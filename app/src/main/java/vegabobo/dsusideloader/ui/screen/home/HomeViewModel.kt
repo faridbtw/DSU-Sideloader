@@ -41,8 +41,6 @@ import vegabobo.dsusideloader.util.DevicePropUtils
 import vegabobo.dsusideloader.util.FilenameUtils
 import vegabobo.dsusideloader.util.OperationMode
 import vegabobo.dsusideloader.util.SelinuxChecker
-import vegabobo.dsusideloader.util.SelinuxMode
-import vegabobo.dsusideloader.util.SelinuxState
 import vegabobo.dsusideloader.util.OperationModeUtils
 import vegabobo.dsusideloader.util.StorageUtils
 
@@ -177,15 +175,9 @@ class HomeViewModel @Inject constructor(
         if (selinuxCheckJob?.isActive == true) return
         selinuxCheckJob = viewModelScope.launch {
             _uiState.update { it.copy(selinux = it.selinux.copy(checking = true)) }
-            val mode = try {
-                withContext(Dispatchers.IO) { SelinuxChecker.checkWithRoot() }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                Log.w(tag, "Unable to read SELinux mode", error)
-                SelinuxMode.UNAVAILABLE
-            }
-            _uiState.update { it.copy(selinux = SelinuxState(mode)) }
+            val status = withContext(Dispatchers.IO) { SelinuxChecker.checkWithRoot() }
+            Log.d(tag, status.logs)
+            _uiState.update { it.copy(selinux = status) }
         }
     }
 

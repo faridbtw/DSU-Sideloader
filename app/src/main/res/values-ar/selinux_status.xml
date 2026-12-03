@@ -9,4 +9,6 @@
     <string name="selinux_no_root">صلاحيات الروت غير متاحة</string>
     <string name="selinux_unavailable">الحالة غير متاحة</string>
     <string name="selinux_check_root">فحص SELinux بصلاحيات الروت</string>
+    <string name="selinux_view_logs">عرض سجلات SELinux</string>
+    <string name="selinux_logs_title">سجلات SELinux</string>
 </resources>
