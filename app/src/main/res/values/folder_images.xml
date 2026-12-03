@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="folder_system_images">System images</string>
+    <string name="folder_system_images">Systems</string>
     <string name="change_image_folder">Change folder</string>
     <string name="refresh_image_folder">Refresh images</string>
     <string name="folder_image_hint">Images from this folder and its subfolders. Tap one to select it for installation.</string>

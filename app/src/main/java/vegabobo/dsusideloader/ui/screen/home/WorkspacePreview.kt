@@ -32,7 +32,7 @@ private fun WorkspacePreview() {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 WorkspaceHeader(OperationMode.SHIZUKU)
-                CardBox(cardTitle = stringResource(R.string.system_image)) {
+                CardBox(cardTitle = stringResource(R.string.folder_system_images)) {
                     NotInstallingCardContent(
                         onClickSelectFile = {},
                         uiState = InstallationCardState(),
