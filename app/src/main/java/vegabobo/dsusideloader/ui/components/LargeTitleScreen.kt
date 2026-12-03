@@ -35,17 +35,26 @@ import top.yukonga.miuix.kmp.basic.TopAppBar as MiuixTopAppBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LargeTitleScreen(title: String, onBack: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun LargeTitleScreen(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    compactTitle: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val scroll = rememberScrollState()
     val isolation = remember { ScrollIsolationState() }
     val backLabel = stringResource(R.string.navigate_back)
     if (LocalDesignStyle.current == DesignStyle.MIUIX) {
         val behavior = MiuixScrollBehavior()
-        val connection = remember(behavior, isolation) { GuardedScrollConnection(behavior.nestedScrollConnection, isolation) }
+        val appBarScroll = if (compactTitle) Modifier else {
+            val connection = remember(behavior, isolation) { GuardedScrollConnection(behavior.nestedScrollConnection, isolation) }
+            Modifier.nestedScroll(connection)
+        }
         MiuixScaffold(
             modifier = Modifier.fillMaxSize().trackScrollOwner(isolation, child = false),
             topBar = {
-                MiuixTopAppBar(
+                if (compactTitle) TopBar(barTitle = title, onClickBackButton = onBack)
+                else MiuixTopAppBar(
                     title = title,
                     scrollBehavior = behavior,
                     navigationIcon = {
@@ -57,7 +66,7 @@ fun LargeTitleScreen(title: String, onBack: (() -> Unit)? = null, content: @Comp
             },
         ) { insets ->
             Column(
-                modifier = Modifier.fillMaxSize().nestedScroll(connection)
+                modifier = Modifier.fillMaxSize().then(appBarScroll)
                     .verticalScroll(scroll).padding(insets).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = { CompositionLocalProvider(LocalScrollIsolation provides isolation) { content() } },
@@ -65,12 +74,16 @@ fun LargeTitleScreen(title: String, onBack: (() -> Unit)? = null, content: @Comp
         }
     } else {
         val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-        val connection = remember(behavior, isolation) { GuardedScrollConnection(behavior.nestedScrollConnection, isolation) }
+        val appBarScroll = if (compactTitle) Modifier else {
+            val connection = remember(behavior, isolation) { GuardedScrollConnection(behavior.nestedScrollConnection, isolation) }
+            Modifier.nestedScroll(connection)
+        }
         Scaffold(
             modifier = Modifier.fillMaxSize().trackScrollOwner(isolation, child = false),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                LargeTopAppBar(
+                if (compactTitle) TopBar(barTitle = title, onClickBackButton = onBack)
+                else LargeTopAppBar(
                     title = { Text(title) }, scrollBehavior = behavior,
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                     navigationIcon = {
@@ -80,7 +93,7 @@ fun LargeTitleScreen(title: String, onBack: (() -> Unit)? = null, content: @Comp
             },
         ) { insets ->
             Column(
-                modifier = Modifier.fillMaxSize().nestedScroll(connection)
+                modifier = Modifier.fillMaxSize().then(appBarScroll)
                     .verticalScroll(scroll).padding(insets).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = { CompositionLocalProvider(LocalScrollIsolation provides isolation) { content() } },

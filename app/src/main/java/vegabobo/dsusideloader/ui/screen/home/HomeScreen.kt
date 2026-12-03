@@ -74,6 +74,7 @@ fun Home(
 
     LargeTitleScreen(
         title = stringResource(R.string.app_name),
+        compactTitle = true,
         content = {
             WorkspaceHeader(operationMode = operationMode)
             SelinuxStatusRow(state = uiState.selinux, onCheck = homeViewModel::refreshSelinuxStatus)
