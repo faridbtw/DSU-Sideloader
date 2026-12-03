@@ -8,13 +8,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -142,11 +143,10 @@ fun FolderImagesCard(
                     modifier = Modifier.heightIn(max = listHeight).selectableGroup()
                         .trackScrollOwner(isolation, child = true)
                         .nestedScroll(IndependentListScrollConnection),
+                    contentPadding = PaddingValues(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    itemsIndexed(state.images, key = { _, image -> image.uriString }) { index, image ->
-                        if (index > 0) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        }
+                    items(state.images, key = { image -> image.uriString }) { image ->
                         FolderImageRow(
                             image = image,
                             isSelected = image.uriString == installation.selectedFileUri,
@@ -214,7 +214,8 @@ private fun FolderImageRow(
     val secondaryColor = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant
     Row(
         modifier = Modifier.fillMaxWidth()
-            .background(if (isSelected) colors.primaryContainer else colors.surfaceContainerLow)
+            .clip(MaterialTheme.shapes.small)
+            .background(if (isSelected) colors.primaryContainer else colors.surfaceContainerHigh)
             .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = 56.dp)
             .padding(horizontal = 12.dp, vertical = 8.dp),

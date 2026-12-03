@@ -111,6 +111,22 @@ fun Home(
             }
             if (uiState.passedInitialChecks && uiState.additionalCard == AdditionalCardState.NONE) {
                 if (!uiState.isInstalling()) {
+                    AdvancedOptions(
+                        hasCustomValues = uiState.userDataCard.isSelected || uiState.imageSizeCard.isSelected,
+                    ) {
+                        UserdataCard(
+                            isEnabled = false,
+                            uiState = uiState.userDataCard,
+                            onCheckedChange = { homeViewModel.onCheckUserdataCard() },
+                            onValueChange = { homeViewModel.updateUserdataSize(it) },
+                        )
+                        ImageSizeCard(
+                            isEnabled = false,
+                            uiState = uiState.imageSizeCard,
+                            onCheckedChange = { homeViewModel.onCheckImageSizeCard() },
+                            onValueChange = { homeViewModel.updateImageSize(it) },
+                        )
+                    }
                     FolderImagesCard(
                         state = uiState.folderImages,
                         installation = uiState.installationCard,
@@ -139,24 +155,6 @@ fun Home(
                         onClickViewCommands = { navigate(Destinations.ADBInstallation) },
                         minPercentageOfFreeStorage = homeViewModel.allocPercentageInt.toString(),
                     )
-                }
-                if (!uiState.isInstalling()) {
-                    AdvancedOptions(
-                        hasCustomValues = uiState.userDataCard.isSelected || uiState.imageSizeCard.isSelected,
-                    ) {
-                        UserdataCard(
-                            isEnabled = uiState.isInstalling(),
-                            uiState = uiState.userDataCard,
-                            onCheckedChange = { homeViewModel.onCheckUserdataCard() },
-                            onValueChange = { homeViewModel.updateUserdataSize(it) },
-                        )
-                        ImageSizeCard(
-                            isEnabled = uiState.isInstalling(),
-                            uiState = uiState.imageSizeCard,
-                            onCheckedChange = { homeViewModel.onCheckImageSizeCard() },
-                            onValueChange = { homeViewModel.updateImageSize(it) },
-                        )
-                    }
                 }
             }
         },
