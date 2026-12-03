@@ -145,13 +145,6 @@ fun Settings(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
             )
             PreferenceItem(
-                icon = Icons.Rounded.BugReport,
-                title = stringResource(R.string.app_logs),
-                description = stringResource(R.string.app_logs_summary),
-                showArrow = true,
-                onClick = { navigate(Destinations.AppLogs) },
-            )
-            PreferenceItem(
                 icon = Icons.Rounded.Info,
                 title = stringResource(R.string.about),
                 description = stringResource(R.string.about_description),
