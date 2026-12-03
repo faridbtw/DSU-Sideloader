@@ -45,7 +45,7 @@ A compatible GSI, dynamic partitions, and usually an unlocked bootloader are req
 <details>
 <summary><strong>Updating from another version</strong></summary>
 
-Release APKs use this fork’s debug signing key. They can update matching previously supplied APKs. The original upstream app uses a different key; back up anything you need before replacing it. The upstream in-app updater is disabled in this fork. Download updates from this repository’s [Releases](https://github.com/faridbtw/DSU-Sideloader/releases).
+The public APK is a size-optimized release. It uses the same signing certificate as this fork’s earlier APKs so you can update in place. The original upstream app uses a different key; back up anything you need before replacing it. The upstream in-app updater is disabled in this fork. Download updates from this repository’s [Releases](https://github.com/faridbtw/DSU-Sideloader/releases).
 
 </details>
 
