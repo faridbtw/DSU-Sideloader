@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/stock-icon-rounded.svg" alt="Original blue DSU Sideloader icon" width="112" height="112">
+  <img src="docs/assets/adaptive-icon.svg" alt="DSU Sideloader in a monochrome wallpaper palette" width="112" height="112">
 </p>
 
 <h1 align="center">DSU Sideloader</h1>
@@ -59,15 +59,3 @@ The built-in installer is off by default. The SELinux check runs `getenforce` in
 See the [upstream guide](docs/UPSTREAM.md#operation-modes) for device requirements and limitations.
 
 </details>
-
-## Credits
-
-Maintained by [faridbtw](https://github.com/faridbtw), based on [VegaBobo/DSU-Sideloader](https://github.com/VegaBobo/DSU-Sideloader). Original blue icon and upstream design by [WSTxda](https://github.com/WSTxda).
-
-The appearance controls reference [KowSU Pro](https://github.com/KOWX712/KernelSU), independently implemented using [Miuix](https://github.com/miuix-kotlin-multiplatform/miuix) (Apache 2.0) and [MaterialKolor](https://github.com/jordond/MaterialKolor) (MIT). Thanks to the upstream contributors and translators.
-
-<p align="center">
-  <a href="LICENSE">Apache License 2.0</a> &nbsp;·&nbsp;
-  <a href="docs/DEVELOPMENT.md">Developer guide</a> &nbsp;·&nbsp;
-  <a href="docs/UPSTREAM.md">Upstream documentation</a>
-</p>

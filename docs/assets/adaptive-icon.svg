@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="18 18 72 72">
+  <title>DSU Sideloader · Monochrome wallpaper palette</title>
+  <defs>
+    <linearGradient id="wallpaper" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(72)">
+      <stop stop-color="#919191"/>
+      <stop offset="1" stop-color="#474747"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#acbfe1"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="0" y2="0.67">
+      <stop stop-color="#e8eef8"/>
+      <stop offset="1" stop-color="#c8d5ee"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-opacity=".44"/>
+      <stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+    <path id="arrow" d="M54 46.3V61.8M47.9 55.8L54 61.8L60.1 55.8"/>
+  </defs>
+  <rect x="18" y="18" width="72" height="72" rx="15" fill="url(#wallpaper)"/>
+  <circle cx="54" cy="70" r="20" fill="url(#shadow)"/>
+  <rect x="40" y="34" width="28" height="43" rx="6" opacity=".15"/>
+  <rect x="40.5" y="32.4" width="27" height="43.2" rx="5.5" fill="url(#rim)"/>
+  <rect x="41.3" y="33.2" width="25.4" height="41.6" rx="4.7" fill="url(#screen)"/>
+  <g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#arrow" stroke="#fff" y=".55"/>
+    <use href="#arrow" stroke="#3b578a"/>
+  </g>
+</svg>
