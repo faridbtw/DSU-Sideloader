@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="launcher_background" type="drawable">@mipmap/stock_icon_background</item>
+</resources>
