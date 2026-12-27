@@ -2,6 +2,7 @@ package vegabobo.dsusideloader.ui.screen.home
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Environment
 import android.provider.DocumentsContract
 import android.text.format.Formatter
 import androidx.compose.animation.AnimatedContent
@@ -14,9 +15,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -29,6 +31,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.FolderOpen
@@ -36,10 +39,11 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.FolderZip
+import androidx.compose.material.icons.rounded.InsertDriveFile
 import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -62,22 +66,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import vegabobo.dsusideloader.R
 import vegabobo.dsusideloader.model.FolderImage
 import vegabobo.dsusideloader.model.FolderImageFormat
 import vegabobo.dsusideloader.ui.cards.installation.content.NotInstallingCardContent
-import vegabobo.dsusideloader.ui.components.CardBox
 import vegabobo.dsusideloader.ui.components.IndependentListScrollConnection
 import vegabobo.dsusideloader.ui.components.LocalScrollIsolation
-import vegabobo.dsusideloader.ui.components.buttons.ActionButton
 import vegabobo.dsusideloader.ui.components.trackScrollOwner
 import vegabobo.dsusideloader.ui.util.launcherAcResult
 import vegabobo.dsusideloader.ui.util.systemImageSelectionIntent
+import vegabobo.dsusideloader.util.SelinuxState
 
 @Composable
 fun FolderImagesCard(
     state: FolderImagesState,
+    selinux: SelinuxState,
+    onCheck: () -> Unit,
     installation: InstallationCardState,
     enabled: Boolean,
     onRefresh: () -> Unit,
@@ -93,11 +100,10 @@ fun FolderImagesCard(
     val listState = rememberLazyListState()
     val isolation = LocalScrollIsolation.current
     val typography = MaterialTheme.typography
-    val listPadding = 3.dp
     val rowSpacing = 2.dp
     val rowHeight = with(LocalDensity.current) {
         (typography.bodyMedium.lineHeight.toDp() +
-            typography.bodySmall.lineHeight.toDp() + 10.dp).coerceAtLeast(48.dp)
+            typography.bodySmall.lineHeight.toDp() + 24.dp).coerceAtLeast(68.dp)
     }
     val listHeight = with(LocalDensity.current) {
         (rowHeight.roundToPx() * 4 + rowSpacing.roundToPx() * 3).toDp()
@@ -111,35 +117,51 @@ fun FolderImagesCard(
         if (selectionVisible) selectionRequester.bringIntoView()
     }
 
-    CardBox(addPadding = false, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.folder_system_images), style = MaterialTheme.typography.titleMedium)
-                if (state.folderName.isNotBlank()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Outlined.FolderOpen, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
-                        Text(
-                            state.folderName, style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
-                        )
-                        Icon(Icons.Outlined.Image, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
-                        Text(state.images.size.toString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-            IconButton(
-                enabled = enabled,
-                onClick = {
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-                    if (state.folderUri.isNotBlank()) intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, state.folderUri.toUri())
-                    folderLauncher.launch(intent)
-                },
+    val context = LocalContext.current
+    var available by remember { mutableStateOf(0L) }
+    LifecycleResumeEffect(Unit) {
+        available = Environment.getDataDirectory().usableSpace
+        onPauseOrDispose { }
+    }
+    val chooseFolder = {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        if (state.folderUri.isNotBlank()) intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, state.folderUri.toUri())
+        folderLauncher.launch(intent)
+    }
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        DashboardTile(
+            Modifier.weight(1f).fillMaxHeight(), Icons.Outlined.FolderOpen,
+            stringResource(R.string.change_image_folder), state.folderName.ifBlank { stringResource(R.string.folder_system_images) },
+            onClick = if (enabled) chooseFolder else null,
+        ) {
+            Text(state.images.size.toString(), fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        }
+        DashboardTile(
+            Modifier.weight(1f).fillMaxHeight(), Icons.Rounded.InsertDriveFile,
+            stringResource(R.string.browse_images), stringResource(R.string.supported_image_formats),
+            onClick = if (enabled) browseImage else null,
+        )
+    }
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        DashboardTile(
+            Modifier.weight(1f).fillMaxHeight(), Icons.Rounded.Storage,
+            stringResource(R.string.available_space), Formatter.formatShortFileSize(context, available),
+        )
+        SelinuxTile(Modifier.weight(1f).fillMaxHeight(), selinux, onCheck)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.folder_system_images), Modifier.weight(1f), style = typography.titleMedium)
+            Surface(
+                enabled = enabled && !state.isLoading, onClick = onRefresh,
+                shape = RoundedCornerShape(12.dp), color = colors.surfaceContainerHighest,
             ) {
-                Icon(Icons.Outlined.FolderOpen, contentDescription = stringResource(R.string.change_image_folder))
-            }
-            IconButton(enabled = enabled && !state.isLoading, onClick = onRefresh) {
-                Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.refresh_image_folder))
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Refresh, null, Modifier.size(16.dp))
+                    Text(stringResource(R.string.refresh_image_folder), style = typography.labelMedium)
+                }
             }
         }
         transition.AnimatedContent(
@@ -199,7 +221,7 @@ fun FolderImagesCard(
                 ) {
                     LazyColumn(
                         state = listState,
-                        modifier = Modifier.padding(listPadding).heightIn(max = listHeight).selectableGroup()
+                        modifier = Modifier.heightIn(max = listHeight).selectableGroup()
                             .trackScrollOwner(isolation, child = true)
                             .nestedScroll(IndependentListScrollConnection),
                         verticalArrangement = Arrangement.spacedBy(rowSpacing),
@@ -223,15 +245,6 @@ fun FolderImagesCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 4.dp),
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            ActionButton(
-                text = stringResource(R.string.browse_images),
-                onClick = browseImage,
-                textButton = true,
-                plainText = true,
-                isEnabled = enabled,
             )
         }
         if (installation.isError && !installation.isInstallable) {
@@ -270,8 +283,8 @@ private fun FolderImageRow(
     val rowSize = if (rowHeight == null) Modifier.heightIn(min = 48.dp) else Modifier.height(rowHeight)
     Row(
         modifier = Modifier.fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .background(if (isSelected) colors.primaryContainer else colors.surfaceContainerHigh)
+            .clip(RoundedCornerShape(if (isSelected) 16.dp else 4.dp))
+            .background(if (isSelected) colors.primaryContainer else colors.surfaceContainer)
             .then(selection)
             .then(rowSize)
             .padding(horizontal = 10.dp, vertical = if (onClick == null) 6.dp else 4.dp),
@@ -283,7 +296,7 @@ private fun FolderImageRow(
             Text(
                 image.filename,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                fontWeight = FontWeight.SemiBold,
                 color = if (isSelected) colors.onPrimaryContainer else colors.onSurface,
                 maxLines = if (onClick == null) Int.MAX_VALUE else 1,
                 overflow = TextOverflow.Ellipsis,
@@ -296,8 +309,6 @@ private fun FolderImageRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-            if (isSelected) Icon(Icons.Outlined.Check, null, tint = colors.onPrimaryContainer)
-        }
+        if (isSelected) Icon(Icons.Outlined.Check, null, tint = colors.onPrimaryContainer)
     }
 }

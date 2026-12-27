@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Cottage
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,28 +76,33 @@ internal fun ThemePhonePreview() {
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
-                    PreviewPanel(color = colors.primaryContainer, height = 37) {
-                        PreviewLine(colors.onPrimaryContainer, 0.45f)
-                        PreviewLine(colors.onPrimaryContainer.copy(alpha = 0.4f), 0.7f)
+                    PreviewPanel(color = colors.surfaceContainerHighest, height = 37) {
+                        PreviewLine(colors.onSurface, 0.45f)
+                        PreviewLine(colors.onSurfaceVariant, 0.7f)
                     }
-                    Surface(shape = RoundedCornerShape(8.dp), color = colors.surface, modifier = Modifier.weight(1f)) {
-                        Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PreviewLine(colors.onSurface, 0.6f)
-                            Box(Modifier.fillMaxWidth().height(18.dp).background(colors.surfaceVariant, RoundedCornerShape(4.dp)))
-                            Spacer(Modifier.weight(1f))
-                            Box(Modifier.fillMaxWidth().height(17.dp).background(colors.primary, RoundedCornerShape(5.dp)))
+                    repeat(2) {
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            repeat(2) {
+                                Column(
+                                    Modifier.weight(1f).fillMaxSize().background(colors.surfaceContainer, RoundedCornerShape(8.dp)).padding(6.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                                ) {
+                                    Box(Modifier.size(9.dp).background(colors.onSurfaceVariant, CircleShape))
+                                    PreviewLine(colors.onSurface, 0.75f)
+                                }
+                            }
                         }
                     }
-                    PreviewPanel(color = colors.surfaceVariant, height = 24) {
+                    PreviewPanel(color = colors.surfaceContainer, height = 24) {
                         PreviewLine(colors.onSurfaceVariant, 0.65f)
                     }
-                    Spacer(Modifier.height(2.dp))
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().background(colors.surfaceContainer).padding(vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 7.dp)
+                        .background(colors.surfaceContainer, CircleShape).padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
-                    Icon(Icons.Rounded.Cottage, null, tint = colors.primary, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.Home, null, tint = colors.primary, modifier = Modifier.size(30.dp, 15.dp).background(colors.surfaceContainerHighest, CircleShape))
                     Icon(Icons.Rounded.Settings, null, tint = colors.onSurfaceVariant, modifier = Modifier.size(15.dp))
                 }
             }

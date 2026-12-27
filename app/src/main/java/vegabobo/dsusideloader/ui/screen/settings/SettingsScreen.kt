@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
 import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.material.icons.rounded.Security
@@ -13,11 +12,6 @@ import androidx.compose.material.icons.rounded.SystemUpdate
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.material3.Text
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
 import vegabobo.dsusideloader.MainActivity
 import vegabobo.dsusideloader.preferences.OperationModePreference
 import vegabobo.dsusideloader.util.OperationModeUtils
@@ -129,27 +123,16 @@ fun Settings(
                     choice.mode?.let { OperationModeUtils.getOperationModeAsString(it) } ?: stringResource(R.string.operation_auto)
                 },
                 selected = modes.indexOf(uiState.preferredMode),
+                summary = listOfNotNull(
+                    if (uiState.preferredMode.mode != uiState.activeMode) {
+                        stringResource(R.string.operation_active, OperationModeUtils.getOperationModeAsString(uiState.activeMode))
+                    } else null,
+                    stringResource(if (uiState.isInstalling) R.string.operation_busy else R.string.operation_restart_hint),
+                ).joinToString("\n"),
                 enabled = !uiState.isInstalling && !uiState.changingMode && activity != null,
                 onSelect = { index ->
                     settingsViewModel.setOperationMode(modes[index]) { activity?.restartForOperationMode() }
                 },
-            )
-            Text(
-                stringResource(R.string.operation_active, OperationModeUtils.getOperationModeAsString(uiState.activeMode)),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            Text(
-                stringResource(if (uiState.isInstalling) R.string.operation_busy else R.string.operation_restart_hint),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
-            )
-            PreferenceItem(
-                icon = Icons.Rounded.Info,
-                title = stringResource(R.string.about),
-                description = stringResource(R.string.about_description),
-                showArrow = true,
-                onClick = { navigate(Destinations.About) },
             )
         }
     }

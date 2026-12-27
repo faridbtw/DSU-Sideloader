@@ -1,28 +1,34 @@
 package vegabobo.dsusideloader.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.SwitchPreference
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import vegabobo.dsusideloader.preferences.DesignStyle
-import vegabobo.dsusideloader.ui.theme.LocalDesignStyle
-import top.yukonga.miuix.kmp.basic.BasicComponent
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.preference.ArrowPreference
+import top.yukonga.miuix.kmp.preference.SwitchPreference
+import vegabobo.dsusideloader.preferences.DesignStyle
+import vegabobo.dsusideloader.ui.theme.LocalDesignStyle
 
 @Composable
 fun PreferenceItem(
@@ -60,6 +66,9 @@ fun PreferenceItem(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(4.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .heightIn(min = 72.dp)
             .alpha(if (isEnabled) 1f else 0.5f)
             .clickable(onClick = { onClick(isChecked) }, enabled = isEnabled)
             .padding(
@@ -71,9 +80,9 @@ fun PreferenceItem(
     ) {
         if (icon != null) {
             Icon(
-                imageVector = icon,
+                imageVector = icon, tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 contentDescription = null,
-                modifier = Modifier.padding(end = 22.dp),
+                modifier = Modifier.padding(end = 12.dp),
             )
         }
         Row(modifier = Modifier.weight(0.5F)) {
@@ -83,13 +92,13 @@ fun PreferenceItem(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, lineHeight = 21.sp),
                 )
                 if (description.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = description,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

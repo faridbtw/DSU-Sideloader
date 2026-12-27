@@ -74,10 +74,9 @@ fun Home(
 
     LargeTitleScreen(
         title = stringResource(R.string.app_name),
-        compactTitle = true,
+        toolbar = { WorkspaceToolbar(navigate) },
         content = {
-            WorkspaceHeader(operationMode = operationMode)
-            SelinuxStatusRow(state = uiState.selinux, onCheck = homeViewModel::refreshSelinuxStatus)
+            WorkspaceHeader(operationMode, onVersionClick = VersionClickHandler())
             if (uiState.additionalCard != AdditionalCardState.NONE) Box(modifier = Modifier.animateContentSize()) {
                 when (uiState.additionalCard) {
                     AdditionalCardState.NO_DYNAMIC_PARTITIONS ->
@@ -114,6 +113,8 @@ fun Home(
                 if (!uiState.isInstalling()) {
                     FolderImagesCard(
                         state = uiState.folderImages,
+                        selinux = uiState.selinux,
+                        onCheck = homeViewModel::refreshSelinuxStatus,
                         installation = uiState.installationCard,
                         enabled = !uiState.isInstalling(),
                         onRefresh = homeViewModel::refreshFolderImages,

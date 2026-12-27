@@ -21,7 +21,7 @@ data class StyleMetrics(
 )
 
 fun DesignStyle.metrics(): StyleMetrics = when (this) {
-    DesignStyle.MATERIAL -> StyleMetrics(24, 14, 14, true, false)
+    DesignStyle.MATERIAL -> StyleMetrics(20, 14, 24, false, false)
     DesignStyle.MIUIX -> StyleMetrics(22, 16, 18, false, true)
 }
 
@@ -36,7 +36,18 @@ fun DesignStyle.typography(): Typography = when (this) {
 }
 
 fun ColorScheme.withDesignStyle(style: DesignStyle, dark: Boolean): ColorScheme {
-    if (style == DesignStyle.MATERIAL) return this
+    if (style == DesignStyle.MATERIAL) {
+        val canvas = Color(if (dark) 0xFF191B1B else 0xFFF5F7F7)
+        val tile = Color(if (dark) 0xFF2A2D2D else 0xFFFFFFFF)
+        val raised = Color(if (dark) 0xFF393D3D else 0xFFE1E7E7)
+        return copy(
+            background = canvas, surface = canvas, surfaceContainerLow = canvas,
+            surfaceContainer = tile, surfaceContainerHigh = tile, surfaceContainerHighest = raised,
+            surfaceVariant = tile, inverseOnSurface = tile,
+            onSurface = Color(if (dark) 0xFFE6E8E8 else 0xFF191B1B),
+            onSurfaceVariant = Color(if (dark) 0xFFB9BEBE else 0xFF525A5A),
+        )
+    }
     val background: Color
     val surface: Color
     val variant: Color

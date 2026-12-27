@@ -34,7 +34,7 @@ fun CardBox(
     isToggleChecked: Boolean = false,
     isToggleEnabled: Boolean = true,
     addPadding: Boolean = true,
-    cardColor: Color = MaterialTheme.colorScheme.surface,
+    cardColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     onCheckedChange: ((Boolean) -> Unit) = {},
     roundedCornerShape: RoundedCornerShape = RoundedCornerShape(LocalDesignStyle.current.metrics().cardRadius.dp),
     content: @Composable (ColumnScope) -> Unit,
